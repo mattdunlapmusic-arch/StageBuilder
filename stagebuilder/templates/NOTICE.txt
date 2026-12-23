@@ -1,0 +1,11 @@
+live12_base.als, live12_clips.xml: an empty Live 12.4 set structure with every user track, clip, device and marker removed. One empty audio track and one empty MIDI track remain.
+
+proto_audio.als, proto_midi.als: Live 10.1.15 test sets from the npm package als-parser by Shresth Agrawal (https://github.com/ununu-p2p/als-parser), distributed under the ISC license. Sample paths in proto_midi.als were changed to a neutral folder. Used only when no Live 12 template applies.
+
+ISC License
+
+Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+user_template.als is your own optional template. It is ignored by git because Live sets store file paths and plug-in data.

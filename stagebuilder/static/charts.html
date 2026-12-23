@@ -1,0 +1,158 @@
+<!doctype html>
+<html data-look="obsidian">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <title>Charts · StageBuilder</title>
+  <style>
+    :root, :root[data-look="obsidian"] {
+      --bg:#05070b; --panel:#121822; --well:#090d14; --line:#243042;
+      --text:#f0f4fa; --dim:#98a6bb; --acc:#f2ab42; --acc-glow:rgba(242,171,66,.26);
+      --acc2:#38d9f5; --ok:#4fc37f; --fs:22px;
+      --mono:ui-monospace,"SF Mono",Menlo,monospace;
+    }
+    :root[data-look="sanctuary"] {
+      --bg:#090706; --panel:#1c1714; --well:#0e0c0a; --line:#392f27;
+      --text:#f5efe5; --dim:#bcaea0; --acc:#eeb352; --acc-glow:rgba(238,179,82,.28);
+      --acc2:#4fd1c5; --ok:#57d4ae;
+    }
+    :root[data-look="midnight"] {
+      --bg:#050910; --panel:#121b28; --well:#090f18; --line:#26374e;
+      --text:#edf3fa; --dim:#99abc2; --acc:#5bb5ff; --acc-glow:rgba(91,181,255,.28);
+      --acc2:#52d6c8; --ok:#52d6c8;
+    }
+    :root[data-look="warm"] {
+      --bg:#0a0807; --panel:#1a1512; --well:#100d0b; --line:#352c26;
+      --text:#f4ece1; --dim:#b6a697; --acc:#e48d57; --acc-glow:rgba(228,141,87,.28);
+      --acc2:#4ec9e1; --ok:#6ec98a;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,"SF Pro Text",Helvetica,sans-serif;font-size:var(--fs);-webkit-font-smoothing:antialiased}
+    header{position:sticky;top:0;z-index:2;background:rgba(5,7,11,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 16px env(safe-area-inset-top);display:flex;align-items:center;gap:14px}
+    header .t{font-size:1.25em;font-weight:750;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+    header .m{color:var(--acc2);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:.76em;font-weight:600;white-space:nowrap}
+    header .live{width:11px;height:11px;border-radius:50%;background:#323a46;box-shadow:inset 0 1px 2px rgba(0,0,0,.6);transition:background .15s,box-shadow .15s}
+    header .live.on{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+    button{font:inherit;font-size:.68em;font-weight:600;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 13px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+    button:active{border-color:var(--acc)}
+    #songs{display:none;position:fixed;inset:60px 0 0 0;background:var(--bg);z-index:3;overflow:auto;padding:8px 16px}
+    #songs.open{display:block}
+    #songs div{padding:14px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+    #songs div.cur{color:var(--acc);font-weight:700}
+    main{padding:12px 14px 40vh}
+    .sec{scroll-margin-top:76px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:border-color .15s,box-shadow .15s}
+    .sec.cur{border-color:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 18px var(--acc-glow)}
+    .sec h4{margin:0 0 8px;font-size:.76em;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);display:flex;justify-content:space-between;align-items:center}
+    .sec h4 span{color:var(--dim);font-family:var(--mono);font-size:.9em}
+    .bars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}
+    .bar{background:var(--well);border:1px solid var(--line);border-left:3px solid var(--line);border-radius:6px;padding:5px 9px;font-weight:700;font-size:1.05em;min-height:1.65em;font-variant-numeric:tabular-nums}
+    .bar.cur{background:rgba(242,171,66,.16);border-color:var(--acc);border-left-color:var(--acc);color:#fff;box-shadow:0 0 10px var(--acc-glow)}
+    .lyr{color:var(--text);line-height:1.45;font-size:.95em}
+    .lyr .c{color:var(--acc);font-weight:700;font-size:.82em;margin-right:6px;font-family:var(--mono)}
+    .pick{padding:30px 16px}.pick div{padding:16px;border-bottom:1px solid var(--line);font-size:1.1em}
+    .ctl{display:flex;gap:6px}
+    #count{position:fixed;right:18px;bottom:18px;font-family:var(--mono);font-size:3.2em;font-weight:800;color:var(--acc);text-shadow:0 0 22px var(--acc-glow)}
+  </style>
+</head>
+<body>
+<header>
+  <span class="live" id="live" title="Following Live"></span>
+  <span class="t" id="title">Charts</span>
+  <span class="m" id="meta"></span>
+  <span class="ctl"><button id="prev">◀</button><button id="next">▶</button><button id="list">Songs</button><button id="aa">Aa</button></span>
+</header>
+<div id="songs"></div>
+<main id="main"><div class="pick" id="pick"></div></main>
+<div id="count"></div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const params = new URLSearchParams(location.search);
+try {
+  const lk = localStorage.getItem("sb_look");
+  if (["obsidian","sanctuary","midnight","warm"].includes(lk)) document.documentElement.dataset.look = lk;
+} catch {}
+let data = null, cur = {song: 0, section: -1, bar: -1};
+const sizes = [18, 22, 27, 33]; let fsI = +(localStorage.getItem("fs") ?? 1);
+const applyFs = () => document.documentElement.style.setProperty("--fs", sizes[fsI] + "px"); applyFs();
+$("#aa").onclick = () => { fsI = (fsI + 1) % sizes.length; try { localStorage.setItem("fs", fsI); } catch {} applyFs(); };
+
+function meterAt(meter, bar) { let n = 4, d = 4; for (const m of meter || []) if (m.bar <= bar) { n = m.num; d = m.den; } return [n, d]; }
+const qpb = (n, d) => n * 4 / d;
+function barToBeat(meter, bar) { let b = 0; for (let i = 0; i < bar; i++) b += qpb(...meterAt(meter, i)); return b; }
+
+async function load(id) {
+  data = await (await fetch("/api/charts/" + id)).json();
+  try { localStorage.setItem("set", id); } catch {}
+  $("#songs").innerHTML = data.songs.map((s, i) => `<div data-i="${i}"><span>${i + 1}. ${esc(s.title)}</span><span style="color:var(--dim);font-family:var(--mono);font-size:.8em">${esc(s.key)} ${s.bpm}</span></div>`).join("");
+  document.querySelectorAll("#songs div").forEach(d => d.onclick = () => { $("#songs").classList.remove("open"); drive(+d.dataset.i, 0); });
+  show(0);
+}
+function chordAt(song, beat) { let c = null; for (const ch of song.chords) if (ch.beat <= beat + 1e-6) c = ch.chord; return c; }
+function show(i) {
+  cur.song = i; const s = data.songs[i]; if (!s) return;
+  $("#title").textContent = `${i + 1}. ${s.title}`; $("#meta").textContent = `${s.key || ""}  ${s.bpm} BPM`;
+  document.querySelectorAll("#songs div").forEach(d => d.classList.toggle("cur", +d.dataset.i === i));
+  $("#main").innerHTML = s.sections.map((sec, k) => {
+    let bars = "";
+    for (let b = 0; b < sec.bars; b++) { const beat = barToBeat(s.meter, sec.start_bar + b); const c = chordAt(s, beat + 0.01); const prev = b ? chordAt(s, barToBeat(s.meter, sec.start_bar + b - 1) + 0.01) : null;
+      const [n] = meterAt(s.meter, sec.start_bar + b); const mid = chordAt(s, beat + n / 2 + 0.01);
+      const label = (c === prev && b ? "%" : (c || "")) + (mid && mid !== c ? " " + mid : "");
+      bars += `<div class="bar" id="b${sec.start_bar + b}">${esc(label === "N.C." ? "NC" : label)}</div>`; }
+    const a = barToBeat(s.meter, sec.start_bar), e = barToBeat(s.meter, sec.start_bar + sec.bars);
+    const lines = s.lyrics.filter(l => l.beat >= a - 1e-6 && l.beat < e);
+    return `<div class="sec" id="s${k}"><h4>${esc(sec.name)}${sec.loop ? " ⟲" : ""}<span>${sec.bars} bars</span></h4><div class="bars">${bars}</div>${lines.map(l => `<div class="lyr"><span class="c">${esc(chordAt(s, l.beat + 0.01) || "")}</span>${esc(l.text)}</div>`).join("")}</div>`;
+  }).join("") || `<p style="color:var(--dim)">No sections for this song yet.</p>`;
+  cur.section = -1; cur.bar = -1;
+}
+function highlight(sectionIndex, bar) {
+  if (sectionIndex !== cur.section) {
+    document.querySelectorAll(".sec.cur").forEach(e => e.classList.remove("cur"));
+    const el = document.getElementById("s" + sectionIndex);
+    if (el) { el.classList.add("cur"); el.scrollIntoView({behavior: "smooth", block: "start"}); }
+    cur.section = sectionIndex;
+  }
+  const b = Math.floor(bar);
+  if (b !== cur.bar) { document.querySelectorAll(".bar.cur").forEach(e => e.classList.remove("cur")); const el = document.getElementById("b" + b); if (el) el.classList.add("cur"); cur.bar = b; }
+}
+function onState(st) {
+  $("#live").classList.toggle("on", !!st.playing);
+  if (!data) return;
+  if (st.setlist_id && data.setlist.id !== st.setlist_id) return load(st.setlist_id);
+  const idx = st.song_id ? data.songs.findIndex(s => s.id === st.song_id) : -1;
+  if (idx < 0) return;
+  if (idx !== cur.song) show(idx);
+  if (st.source === "manual") { highlight(st.section_index, data.songs[idx].sections[st.section_index]?.start_bar ?? -1); $("#count").textContent = ""; return; }
+  highlight(st.section_index, st.bar);
+  $("#count").textContent = st.bar < 0 ? Math.floor((st.beat_in_bar || 0) + 1) : "";
+}
+function drive(songIndex, sectionIndex) {
+  const s = data.songs[songIndex]; if (!s) return;
+  fetch("/api/sync/manual", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({song_id: s.id, section_index: sectionIndex, setlist_id: data.setlist.id})});
+  show(songIndex); highlight(sectionIndex, s.sections[sectionIndex]?.start_bar ?? -1);
+}
+$("#next").onclick = () => { const s = data.songs[cur.song]; if (cur.section + 1 < s.sections.length) drive(cur.song, cur.section + 1); else drive(cur.song + 1, 0); };
+$("#prev").onclick = () => { if (cur.section > 0) drive(cur.song, cur.section - 1); else if (cur.song > 0) drive(cur.song - 1, 0); };
+$("#list").onclick = () => $("#songs").classList.toggle("open");
+
+function connect() {
+  const ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onmessage = e => onState(JSON.parse(e.data));
+  ws.onclose = () => { $("#live").classList.remove("on"); setTimeout(connect, 1500); };
+}
+async function start() {
+  let id = params.get("set"); try { id = id || localStorage.getItem("set"); } catch {}
+  const lists = await (await fetch("/api/setlists")).json();
+  if (!id || !lists.find(l => l.id === id)) {
+    $("#title").textContent = "Pick a setlist";
+    $("#pick").innerHTML = lists.map(l => `<div data-id="${l.id}">${esc(l.name)} <span style="color:var(--dim)">${esc(l.date || "")}</span></div>`).join("") || "No setlists yet.";
+    document.querySelectorAll("#pick div[data-id]").forEach(d => d.onclick = () => load(d.dataset.id));
+  } else await load(id);
+  connect();
+}
+start();
+</script>
+</body>
+</html>

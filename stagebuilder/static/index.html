@@ -1,0 +1,51 @@
+<!doctype html>
+<html data-look="obsidian">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>StageBuilder</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<nav>
+  <div class="brand-bar">
+    <h1>StageBuilder</h1>
+    <span class="brand-ver">SHOW ENGINE</span>
+  </div>
+  <div class="nav-scroll">
+    <div class="nav-sec">
+      <span>Songs</span>
+      <button id="newSong" class="icon-btn" title="New song">+</button>
+    </div>
+    <div class="nav-search"><input id="songFilter" placeholder="Search…" autocomplete="off"></div>
+    <div id="songList"></div>
+
+    <div class="nav-sec">
+      <span>Setlists</span>
+      <button id="newSet" class="icon-btn" title="New setlist">+</button>
+    </div>
+    <div id="setList"></div>
+
+    <div class="nav-sec"><span>Stage</span></div>
+    <div class="item" data-go="#charts"><span class="nav-label">iPad Charts</span></div>
+    <div class="item" data-go="#tools"><span class="nav-label">Tools</span></div>
+    <div class="item" data-go="#monitor"><span class="nav-label">MIDI &amp; Timecode</span></div>
+    <div class="item" data-go="#settings"><span class="nav-label">Settings</span></div>
+  </div>
+  <div class="look-bar">
+    <label for="lookPick">Look</label>
+    <select id="lookPick" title="Studio Look">
+      <option value="obsidian">Studio Dark</option>
+      <option value="sanctuary">Sanctuary</option>
+      <option value="midnight">Midnight</option>
+      <option value="warm">Warm Studio</option>
+      <option value="mono">Brushed Titanium</option>
+      <option value="graphite">Graphite</option>
+    </select>
+    <button type="button" class="flat-tog" id="unifiedToggle" title="Single accent mode">UNI</button>
+  </div>
+</nav>
+<main id="main"></main>
+<script src="/static/app.js"></script>
+</body>
+</html>
